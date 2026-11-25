@@ -37,6 +37,10 @@ window.SITE = {
     "show": 8,
     "items": [
       {
+        "date": "Nov 2026",
+        "text": "Two papers are on arXiv: **[PAVE](https://arxiv.org/pdf/2611.32996)** (**Project Lead**) on preference-aligned egocentric assistance for blind and low-vision users, and **[ObsBridge](https://arxiv.org/pdf/2611.32447)** (**Project Lead**) on observation-grounded ego trajectory prediction for robot navigation."
+      },
+      {
         "date": "Oct 2026",
         "text": "Our team (**as Team Leader**) won the **Third Prize** (5/79) in the **EmbodiedCity** track of the [ART 2026 Challenge](https://www.atrdata.cn/#/customer/match).  \n\n\nThanks to the **[Sijia Chen](https://scholar.google.com/citations?user=G2k32_gAAAAJ&hl=zh-CN&oi=ao)** and **[Xinjie Yao](https://yxjdarren.github.io/)** for the great teamwork!"
       },
@@ -96,8 +100,33 @@ window.SITE = {
   "papers": {
     "kicker": "Publications",
     "heading": "Papers",
+    "note": "(* Equal Contribution, ♣ Project Lead, ✉️ Corresponding Author)",
     "show": 6,
     "items": [
+      {
+        "title": "ObsBridge: Observation-Grounded Conditioning for Ego Trajectory Prediction",
+        "authors": "Zhenhao Wang*, Shaofeng Liang*♣, Jiemin Wu*, Sijia Chen, Keni Shi, Nan Li, Wenshuo Chen, Bowen Tian, Runwei Guan, Yutao Yue",
+        "venue": "Under Review",
+        "thumb": "figures/motivation-3.png",
+        "links": [
+          {
+            "label": "PDF",
+            "url": "https://arxiv.org/abs/2611.32447"
+          }
+        ]
+      },
+      {
+        "title": "PAVE: Preference-Aligned Visual Egocentric Learning for the Blind and Low-Vision Users ",
+        "authors": "Nan Li*, Shaofeng Liang*♣, Shiyun Zhao*, Keni Shi, Zhencheng Huang, Bowen Tian, Jiemin Wu, Wenshuo Chen, Kaishen Yuan, Runwei Guan, Yutao Yue",
+        "venue": "Under Review",
+        "thumb": "figures/motivation-2.png",
+        "links": [
+          {
+            "label": "PDF",
+            "url": "https://arxiv.org/pdf/2611.32996"
+          }
+        ]
+      },
       {
         "title": "ABLE: Representing and Mapping LLMs via Attribution-Based Large-model Embedding",
         "authors": "Zirui Wang, Yusen Hou, Shaofeng Liang, Bowen Tian, Yanlin Zhang, Wenshuo Chen, Yutao Yue",
@@ -166,7 +195,7 @@ window.SITE = {
         "links": [
           {
             "label": "PDF",
-            "url": "#https://www.sciencedirect.com/science/article/pii/S1566253525004221"
+            "url": "https://www.sciencedirect.com/science/article/pii/S1566253525004221"
           }
         ]
       }

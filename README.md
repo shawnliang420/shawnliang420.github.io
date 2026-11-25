@@ -54,9 +54,9 @@ Safari cannot write files from a web page: there, upload images by copying them 
 
 ## 3. Adding a paper
 
-1. Publications → **Add paper**. Fill in title, authors (comma-separated; every occurrence of your own name is bolded automatically, `*` for equal contribution is fine), venue and year.
-2. **Cover image** → **Upload image**: pick a white-background PNG (a teaser or pipeline figure works best). It is saved into `figures/`, the path is filled in and a thumbnail appears. The list shows covers in a fixed 3:2 frame (about 140 × 86 px), cropped from the top, so landscape images or a pre-cropped 3:2 image look best; a tall figure will only show its top part.
-3. Links, one per line: `PDF | https://…`, `Code | https://…`, `Project | https://…`.
+1. Publications → **Add paper**. The line under Publications → "Title-side note" is the small authorship legend (`*` equal contribution, `♣` project lead, `✉️` corresponding author); edit or clear it there. Fill in title, authors (comma-separated; every occurrence of your own name is bolded automatically, `*` for equal contribution is fine), venue and year.
+2. **Cover image**: click **Upload image** and pick a white-background PNG (a teaser or pipeline figure works best), or simply paste a screenshot into the path box (⌘V / Ctrl+V) — pasting works for every image field in the editor, and so does dragging a file onto it. It is saved into `figures/`, the path is filled in and a thumbnail appears. The list shows covers in a fixed 3:2 frame (about 140 × 86 px), cropped from the top, so landscape images or a pre-cropped 3:2 image look best; a tall figure will only show its top part.
+3. Links, one per line — just the URL is enough (`https://arxiv.org/abs/…`) and the button reads **PDF**; only add a label when you want other text, e.g. `Code | https://github.com/you/repo`. An empty line means no button.
 4. Optionally add the same figure to Selected figures so it also drifts through the gallery.
 5. **Save to folder**, then `bash publish.sh "add paper"`.
 

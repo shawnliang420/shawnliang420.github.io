@@ -90,6 +90,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 .sec__head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:clamp(14px,1.4vw,18px)}
 .kicker{margin:0 0 4px;font-size:clamp(22px,2vw,30px);font-weight:700;color:var(--accent);letter-spacing:-.02em;line-height:1.1}
 .h2{margin:0;font-size:clamp(20px,1.6vw,26px);line-height:1.25;font-weight:600;letter-spacing:-.015em;max-width:34ch;text-wrap:balance}
+/* a small legend that sits on the same baseline as the section title, e.g. the authorship marks under Publications */
+.h2-row{display:flex;align-items:baseline;gap:clamp(8px,1vw,14px);flex-wrap:wrap}
+.h2-note{margin:0;font-size:13px;line-height:1.5;font-weight:400;color:var(--graphite);letter-spacing:.005em;white-space:normal}
+@media (max-width:640px){.h2-note{font-size:12px}}
 .lede{margin:6px 0 0;max-width:62ch;font-size:clamp(16px,1.05vw,18px);color:var(--graphite);text-wrap:pretty}
 .sec__tools{display:flex;gap:10px;flex:none}
 
@@ -278,7 +282,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
   </div></section>
 
   <section class="band" id="publications"><div class="wrap">
-    <div class="sec__head"><div><p class="kicker" id="pubKicker"></p><h2 class="h2" id="pubHeading"></h2></div><div class="sec__tools" id="pubTools"></div></div>
+    <div class="sec__head"><div><p class="kicker" id="pubKicker"></p><div class="h2-row"><h2 class="h2" id="pubHeading"></h2><p class="h2-note" id="pubNote"></p></div></div><div class="sec__tools" id="pubTools"></div></div>
     <div class="pubs" id="pubs"></div>
   </div></section>
 
@@ -446,7 +450,12 @@ const FIGS = shown(SITE.figures);
 const capHTML = f => (f.label && f.label.trim() ? `<b>${esc(f.label.trim().replace(/\.$/, ""))}.</b> ` : "") + esc(f.caption);
 
 /* ---------- publications ---------- */
-text("pubKicker", SITE.papers.kicker); text("pubHeading", SITE.papers.heading);
+text("pubKicker", SITE.papers.kicker);
+// the authorship legend is its own small line; older configs kept it inside the heading, so split that out once
+const P = SITE.papers;
+if (P.note == null && /\(\s*\*/.test(P.heading || "")) { const m = P.heading.match(/^(.*?)\s*\((.+)\)\s*$/); if (m) { P.heading = m[1].trim(); P.note = "(" + m[2].trim() + ")"; } }
+text("pubHeading", P.heading);
+if (P.note && P.note.trim()) { $("#pubNote").textContent = P.note.trim(); } else { $("#pubNote").remove(); }
 function renderPapers(items){ $("#pubs").innerHTML = ""; items.forEach(p => {
   const a = el("article", "pub");
   // bold every occurrence of my name, whatever the separator (comma or semicolon) and even with a trailing * for equal contribution

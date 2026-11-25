@@ -50,7 +50,7 @@ h2{margin:0 0 4px;font-size:24px;letter-spacing:-.02em;color:var(--accent)}
 /* list editor */
 .ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 12px}
 .ctl .spacer{flex:1}
-.ctl label{font-size:14px;color:var(--graphite);display:flex;align-items:center;gap:8px}
+.ctl label{font-size:14px;color:var(--graphite);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .row{background:#fff;border-radius:16px;margin-bottom:8px;overflow:hidden}
 .row__head{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;cursor:pointer;user-select:none}
 .row__head:hover{background:#fafafa}
@@ -72,6 +72,8 @@ h2{margin:0 0 4px;font-size:24px;letter-spacing:-.02em;color:var(--accent)}
 .img-f{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center}
 .img-f img{width:72px;height:54px;object-fit:contain;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 1px var(--hair)}
 .img-f img[src=""],.img-f img:not([src]){visibility:hidden}
+.img-f.drop{box-shadow:0 0 0 2px var(--accent);border-radius:14px}
+.hint{font-size:12px;line-height:1.45;color:var(--graphite)}
 .ok{color:#1a7f4b}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
@@ -109,37 +111,80 @@ function field(obj, key, label, opts = {}) {
   i.addEventListener("input", () => { obj[key] = i.value; if (opts.onInput) opts.onInput(); }); w.appendChild(i); return w;
 }
 const grid = (parent, cls = "grid2") => { const g = h(cls === "grid3" ? "div" : "div", cls); parent.appendChild(g); return g; };
-const linksToText = ls => (ls || []).map(l => `${l.label} | ${l.url}`).join("\n");
-const textToLinks = t => t.split("\n").map(s => s.trim()).filter(Boolean).map(s => { const [label, ...rest] = s.split("|"); return { label: label.trim(), url: rest.join("|").trim() || "#" }; });
+/* links are stored as { label, url }. In the editor one line = one link: a bare URL means a PDF button,
+   "Code | https://…" gives a custom label, "#" or an empty line is ignored. */
+const scheme = u => /^[a-z][a-z0-9+.-]*:/i.test(u) || /^(\/|\.{0,2}\/|#|\?)/.test(u);
+const linksToText = ls => (ls || []).map(l => (!l || !l.url || l.url === "#") ? "" : (!l.label || /^pdf$/i.test(l.label) ? l.url : `${l.label} | ${l.url}`)).filter(Boolean).join("\n");
+function parseLink(line) {
+  let s = String(line || "").trim(); if (!s || s === "#") return null;
+  s = s.replace(/^#(?=https?:)/i, "");                        // old configs sometimes had "#https://…"
+  const cut = s.indexOf("|");
+  let label = "PDF", url = s;
+  if (cut >= 0) { label = s.slice(0, cut).trim() || "PDF"; url = s.slice(cut + 1).trim(); }
+  if (!url || url.startsWith("#")) return null;                  // "#", "#https://…", "#anchor" → no button
+  if (!scheme(url)) url = "https://" + url;                    // "arxiv.org/abs/…" just works
+  return { label, url };
+}
 function linksField(obj, label) {
   const w = h("div", "f"); w.appendChild(h("label", null, label));
-  const i = h("textarea"); i.value = linksToText(obj.links); i.placeholder = "PDF | https://...\nCode | https://...";
-  i.addEventListener("input", () => obj.links = textToLinks(i.value)); w.appendChild(i); return w;
+  const i = h("textarea"); i.value = linksToText(obj.links);
+  i.placeholder = "https://arxiv.org/abs/2611.32447\nCode | https://github.com/you/repo\n\n一行一个网址，默认按钮文字是 PDF；想换文字就写「文字 | 网址」";
+  i.style.minHeight = "96px";
+  i.addEventListener("input", () => obj.links = i.value.split("\n").map(parseLink).filter(Boolean));
+  w.appendChild(i); return w;
 }
 
-/* ---- image field: preview + path + upload (writes into figures/ or photo/ when the folder is connected) ---- */
+/* ---- image field: preview + path + upload; accepts a file picker, ⌘V paste and drag & drop ---- */
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
+const IMG_EXT = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg", "image/bmp": "bmp", "image/tiff": "tiff", "image/avif": "avif" };
+function downloadBlob(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+// clipboard / drop payload → a File with a usable name
+function imageFrom(ev, kind) {
+  const dt = ev.clipboardData || ev.dataTransfer; if (!dt) return null;
+  let f = null;
+  for (const it of Array.from(dt.items || [])) if (it.kind === "file" && it.type.startsWith("image/")) { f = it.getAsFile(); break; }
+  if (!f) f = Array.from(dt.files || []).find(x => x.type.startsWith("image/")) || null;
+  if (!f) return null;
+  const ext = IMG_EXT[f.type] || (f.name || "").split(".").pop() || "png";
+  const name = kind === "paste" || !f.name || !/\.[a-z0-9]+$/i.test(f.name) ? `pasted-${stamp()}.${ext}` : f.name;
+  return new File([f], name.replace(/[^\w.\-]+/g, "-"), { type: f.type || "image/png" });
+}
 function imageField(obj, key, label, opts = {}) {
   const w = h("div", "f"); w.appendChild(h("label", null, label));
   const row = h("div", "img-f");
   const img = h("img"); img.alt = ""; img.src = obj[key] || ""; img.addEventListener("error", () => img.style.visibility = "hidden"); img.addEventListener("load", () => img.style.visibility = "visible");
   const i = h("input"); i.value = obj[key] ?? ""; i.placeholder = opts.placeholder || `${opts.dir || "figures"}/xxx.png`;
   i.addEventListener("input", () => { obj[key] = i.value; img.src = i.value; if (opts.onInput) opts.onInput(); });
-  const up = h("button", "btn btn--paper btn--xs", "上传图片"); up.type = "button";
+  const up = h("button", "btn btn--paper btn--xs", "上传图片"); up.type = "button"; up.title = "选择本地图片，也可以直接把图片或截图粘贴到左边的输入框";
   const file = h("input"); file.type = "file"; file.accept = "image/*"; file.hidden = true;
   up.addEventListener("click", () => file.click());
-  file.addEventListener("change", async () => {
-    const f = file.files[0]; if (!f) return; file.value = "";
+  row.appendChild(img); row.appendChild(i); row.appendChild(up); row.appendChild(file);
+  const hint = h("div", "hint", "也可以直接粘贴截图（⌘V / Ctrl+V），或把图片拖到这里");
+  w.appendChild(row); w.appendChild(hint);
+
+  const accept = async (f, kind) => {
     const dir = opts.dir || "figures";
-    if (!dirHandle && window.showDirectoryPicker) { await connectFolder(); }
+    // only the file-picker flow has the user activation that showDirectoryPicker needs; a paste/drop just falls back
+    if (!dirHandle && kind === "upload" && window.showDirectoryPicker) await connectFolder();
     if (dirHandle) {
-      try { const name = await writeImage(dir, f); obj[key] = `${dir}/${name}`; i.value = obj[key]; img.src = obj[key] + "?t=" + Date.now(); if (opts.onInput) opts.onInput(); toast(`已存为 ${obj[key]}`); }
-      catch (e) { toast("写入失败：" + e.message); }
+      try {
+        const name = await writeImage(dir, f); obj[key] = `${dir}/${name}`; i.value = obj[key];
+        img.src = obj[key] + "?t=" + Date.now(); img.style.visibility = "visible"; if (opts.onInput) opts.onInput();
+        toast(`已存为 ${obj[key]}`);
+      } catch (e) { toast("写入失败：" + e.message); }
     } else {
-      obj[key] = `${dir}/${f.name}`; i.value = obj[key]; img.src = URL.createObjectURL(f); if (opts.onInput) opts.onInput();
-      toast(`这个浏览器不能直接写文件：请把 ${f.name} 放进 ${dir}/ 文件夹`);
+      obj[key] = `${dir}/${f.name}`; i.value = obj[key]; img.src = URL.createObjectURL(f); img.style.visibility = "visible"; if (opts.onInput) opts.onInput();
+      if (kind === "paste") { downloadBlob(f, f.name); toast(`这个浏览器不能直接写文件：${f.name} 已下载，放进 ${dir}/ 即可`); }
+      else toast(`这个浏览器不能直接写文件：请把 ${f.name} 放进 ${dir}/ 文件夹`);
     }
-  });
-  row.appendChild(img); row.appendChild(i); row.appendChild(up); row.appendChild(file); w.appendChild(row); return w;
+  };
+  file.addEventListener("change", () => { const f = file.files[0]; if (!f) return; file.value = ""; accept(f, "upload"); });
+  const onPaste = e => { const f = imageFrom(e, "paste"); if (!f) return; e.preventDefault(); accept(f, "paste"); };
+  i.addEventListener("paste", onPaste); row.addEventListener("paste", onPaste);
+  row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("drop"); });
+  row.addEventListener("dragleave", () => row.classList.remove("drop"));
+  row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("drop"); const f = imageFrom(e, "drop"); if (f) accept(f, "drop"); });
+  return w;
 }
 
 /* ---- folder connection (File System Access API: Chrome / Edge) ---- */
@@ -275,16 +320,21 @@ function build() {
     row.appendChild(sw); row.appendChild(i); row.appendChild(pick); w.appendChild(row); b.appendChild(w); }
   b.appendChild(field(S.research, "title", "课题标题")); b.appendChild(field(S.research, "description", "课题描述", { long: true }));
 
-  s = section("papers", "Publications", "作者用英文逗号分隔，与「名字」一致的作者自动加粗。封面图点「上传图片」直接选文件。", () => S.papers.items.length);
+  s = section("papers", "Publications", "作者用英文逗号分隔，与「名字」一致的作者自动加粗。封面图点「上传图片」选文件，也可以直接粘贴截图（⌘V）或把图片拖进来。", () => S.papers.items.length);
+  S.papers.note = S.papers.note ?? "";
+  // an older config file may still carry the authorship legend inside the heading, or links that are just "#"
+  { const m = (S.papers.heading || "").match(/^(.*?)\s*\(\s*(\*[\s\S]+)\)\s*$/); if (m && !S.papers.note) { S.papers.heading = m[1].trim(); S.papers.note = "(" + m[2].trim() + ")"; } }
+  (S.papers.items || []).forEach(it => { if (Array.isArray(it.links)) it.links = it.links.map(l => l && l.url && l.url !== "#" ? { label: l.label || "PDF", url: l.url.replace(/^#(?=https?:)/i, "") } : null).filter(Boolean); });
   b = boxed(s); g = grid(b); g.appendChild(field(S.papers, "kicker", "区块名（蓝）")); g.appendChild(field(S.papers, "heading", "副标题（黑）"));
-  listEditor(s, S.papers, { title: "", authors: "", venue: "", thumb: "", links: [{ label: "PDF", url: "#" }] },
+  b.appendChild(field(S.papers, "note", "标题旁边的小字（作者标记说明；留空就不显示）", { placeholder: "(* Equal Contribution, ♣ Project Lead, ✉️ Corresponding Author)" }));
+  listEditor(s, S.papers, { title: "", authors: "", venue: "", thumb: "", links: [] },
     it => it.title ? `<b>${esc(it.title)}</b><span>${esc(it.venue)}</span>` : "",
     (body, it, refresh) => {
       body.appendChild(field(it, "title", "论文标题", { onInput: refresh }));
       body.appendChild(field(it, "authors", "作者", { placeholder: "Shaofeng Liang, A. Author, B. Author" }));
       body.appendChild(field(it, "venue", "发表处与年份", { placeholder: "IEEE TCSVT, 2026", onInput: refresh }));
       body.appendChild(imageField(it, "thumb", "封面图（论文的 teaser 或 pipeline，白底 PNG）", { dir: "figures", placeholder: "figures/paper-name.png" }));
-      body.appendChild(linksField(it, "链接（每行一个：标签 | 网址）"));
+      body.appendChild(linksField(it, "链接（一行一个网址，直接粘贴链接就行；默认按钮是 PDF）"));
     }, { add: "添加论文", more: "Show all papers" });
 
   s = section("figures", "Selected figures", "漂移图廊。label 是图号（Fig. 2），source 是出处一行小字。", () => S.figures.items.length);
