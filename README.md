@@ -48,6 +48,8 @@ Lists (News, Publications, Selected figures, Collaborators) all work the same wa
 
 Text fields accept a little markup: `**bold**`, `[text](url)` for links, an empty line for a paragraph break (intro only). In the intro, `{school}` and `{advisor}` expand to the school and advisor links set below it.
 
+A News item can also carry an optional image (News → expand an item → 配图; same upload / paste / drag field as everywhere else). It appears under the text, about 520 px wide; clicking it opens the full-size viewer, and 配图点击后打开的链接 adds an "Open link" button there. Handy for a poster or QR card.
+
 Refresh `admin.html` before saving if it has been open for a long time, otherwise an old copy of the form can overwrite fields that were added later.
 
 Safari cannot write files from a web page: there, upload images by copying them into `figures/` by hand, type the path, and use **Download config.js** to replace the file.

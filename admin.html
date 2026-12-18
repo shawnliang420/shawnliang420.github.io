@@ -297,9 +297,14 @@ function build() {
 
   s = section("news", "News", "默认只列出网站上显示的几条；点「添加」会插到最前面。", () => S.news.items.length);
   b = boxed(s); g = grid(b); g.appendChild(field(S.news, "kicker", "区块名（蓝）")); g.appendChild(field(S.news, "heading", "副标题（黑）"));
-  listEditor(s, S.news, { date: "", text: "" },
+  listEditor(s, S.news, { date: "", text: "", image: "", imageLink: "" },
     it => it.date || it.text ? `<b>${esc(it.date)}</b><span>${esc(it.text)}</span>` : "",
-    (body, it, refresh) => { body.appendChild(field(it, "date", "日期", { placeholder: "Sep 2026", onInput: refresh })); body.appendChild(field(it, "text", "内容（**两个星号**加粗，[文字](网址) 加链接）", { long: true, onInput: refresh })); },
+    (body, it, refresh) => {
+      body.appendChild(field(it, "date", "日期", { placeholder: "Sep 2026", onInput: refresh }));
+      body.appendChild(field(it, "text", "内容（**两个星号**加粗，[文字](网址) 加链接）", { long: true, onInput: refresh }));
+      body.appendChild(imageField(it, "image", "配图（可选：活动海报、二维码，可粘贴截图）", { dir: "figures", placeholder: "figures/wahri2027-register.png", onInput: refresh }));
+      body.appendChild(field(it, "imageLink", "配图点击后打开的链接（可选）", { placeholder: "https://…" }));
+    },
     { add: "添加一条", more: "Show all news" });
 
   s = section("research", "Research", "只有一个主课题。");

@@ -102,6 +102,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 .news dd b{color:var(--ink);font-weight:600}
 .news dt{color:var(--graphite);font-variant-numeric:tabular-nums;white-space:nowrap}
 .news dd{margin:0}
+.news__img{display:block;margin:10px 0 2px;padding:0;border:0;background:none;cursor:zoom-in;max-width:100%;border-radius:12px}
+.news__img img{display:block;max-width:min(100%,520px);height:auto;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .4s var(--ease)}
+.news__img:hover img{transform:translateY(-2px)}
 
 /* ---- research: one main topic ---- */
 .card{background:var(--cloud);border-radius:28px;padding:clamp(22px,2.4vw,36px);transition:background-color .25s var(--ease)}
@@ -421,7 +424,23 @@ if (likeBtn) {
 
 /* ---------- news ---------- */
 text("newsKicker", SITE.news.kicker); text("newsHeading", SITE.news.heading);
-function renderNews(items){ $("#newsList").innerHTML = ""; items.forEach(n => { $("#newsList").appendChild(el("dt", null, esc(n.date))); $("#newsList").appendChild(el("dd", null, rich(n.text))); }); }
+function renderNews(items){
+  const list = $("#newsList"); list.innerHTML = "";
+  items.forEach(n => {
+    list.appendChild(el("dt", null, esc(n.date)));
+    const dd = el("dd", null, rich(n.text));
+    if (n.image && n.image.trim()) {
+      const b = el("button", "news__img"); b.type = "button"; b.setAttribute("aria-label", "Open image at full size");
+      b.innerHTML = `<img src="${esc(n.image.trim())}" alt="" loading="lazy">`;
+      b.addEventListener("click", () => {
+        lbSolo = { src: n.image.trim(), label: "", caption: "", source: n.date || "", tool: "", url: (n.imageLink || "").trim(), cta: "Open link" };
+        openLB(-1);
+      });
+      dd.appendChild(b);
+    }
+    list.appendChild(dd);
+  });
+}
 renderNews(shown(SITE.news)); moreButton(SITE.news, $("#newsTools"), "Show all news", renderNews);
 
 /* ---------- research ---------- */
@@ -575,7 +594,7 @@ function render(){
   const solo = lbIdx < 0, f = solo ? lbSolo : FIGS[lbIdx];
   lbImg.src = f.src; lbImg.alt = f.label;
   lbCap.innerHTML = capHTML(f);
-  lbMeta.innerHTML = `<span>${esc(f.source)}</span>` + (f.url && f.url !== "#" ? `<a class="btn btn--ghost btn--xs" href="${esc(f.url)}">${icon("i-file")}Open paper</a>` : "")
+  lbMeta.innerHTML = `<span>${esc(f.source)}</span>` + (f.url && f.url !== "#" ? `<a class="btn btn--ghost btn--xs" href="${esc(f.url)}" target="_blank" rel="noopener">${icon("i-file")}${esc(f.cta || "Open paper")}</a>` : "")
     + (f.tool ? `<span>Drawn with ${esc(f.tool)}</span>` : "") + (solo ? "" : `<span>${lbIdx + 1} of ${FIGS.length}</span>`);
   $("#lbPrev").disabled = solo || FIGS.length < 2; $("#lbNext").disabled = solo || FIGS.length < 2;
 }

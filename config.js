@@ -37,6 +37,16 @@ window.SITE = {
     "show": 8,
     "items": [
       {
+        "date": "Dec 2026",
+        "text": "**Workshop on Anticipatory Human–Robot Interaction** — you are warmly invited! Jan 11, 2027, 9:00–12:15, Tsang Shiu Tim Art Hall, HKUST. I'll be giving a student talk, “Walking as One: Human-Robot Isomorphism in Embodied Guide Dogs”. [Register by Jan 5, 2027](https://wahri2027.hkust.edu.hk/) — light lunch will be provided.",
+        "image": "",
+        "imageLink": "https://wahri2027.hkust.edu.hk/"
+      },
+      {
+        "date": "Dec 2026",
+        "text": "Three papers are accepted by **ICLR 2027**, Congratulations to the collaborators! 🎉 🎉 : **[From Cache to Belief: Online Probabilistic Memory for Long-Context Language Models](-)** (co-first author), **[TCR](https://arxiv.org/abs/2611.25575)**, and **[Geoshrink](https://arxiv.org/abs/2609.33723)**."
+      },
+      {
         "date": "Nov 2026",
         "text": "Two papers are on arXiv: **[PAVE](https://arxiv.org/pdf/2611.32996)** (**Project Lead**) on preference-aligned egocentric assistance for blind and low-vision users, and **[ObsBridge](https://arxiv.org/pdf/2611.32447)** (**Project Lead**) on observation-grounded ego trajectory prediction for robot navigation."
       },
@@ -103,6 +113,13 @@ window.SITE = {
     "note": "(* Equal Contribution, ♣ Project Lead, ✉️ Corresponding Author)",
     "show": 6,
     "items": [
+      {
+        "title": "From Cache to Belief: Online Probabilistic Memory for Long-Context Language Models",
+        "authors": "Jiemin Wu*, Shaofeng Liang*, Boyun Xu, Bowen Tian, Yang Yang, Zining Zhong, Xinyin Liu, Peixian Liang, Yuxuan Liu, Yutao Yue",
+        "venue": "ICLR 2027",
+        "thumb": "figures/pasted-20261218-211419.png",
+        "links": []
+      },
       {
         "title": "ObsBridge: Observation-Grounded Conditioning for Ego Trajectory Prediction",
         "authors": "Zhenhao Wang*, Shaofeng Liang*♣, Jiemin Wu*, Sijia Chen, Keni Shi, Nan Li, Wenshuo Chen, Bowen Tian, Runwei Guan, Yutao Yue",
@@ -207,6 +224,14 @@ window.SITE = {
     "heading": "The figures I'm proudest of.",
     "lede": "Every figure in my papers is drawn by me. A few favourites, drifting by. Click any of them to see it at full size.",
     "items": [
+      {
+        "src": "figures/pasted-20261218-211311.png",
+        "label": "Fig. 1",
+        "caption": "From Cache to Belief: Online Probabilistic Memory for Long-Context Language Models",
+        "source": "ICLR, 2027",
+        "tool": "",
+        "url": "#"
+      },
       {
         "src": "figures/acmmm1.png",
         "label": "",
